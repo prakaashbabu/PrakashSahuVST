@@ -1,0 +1,34 @@
+name: Build PRAKASH SAHU VST3
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-windows-vst3:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout PrakashSahuVST repository
+        uses: actions/checkout@v4
+
+      - name: Clone JUCE framework
+        uses: actions/checkout@v4
+        with:
+          repository: juce-framework/JUCE
+          ref: develop
+          path: JUCE
+
+      - name: Configure CMake
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64 -DJUCE_COPY_PLUGIN_AFTER_BUILD=OFF
+
+      - name: Build Release VST3
+        run: cmake --build build --config Release --target PrakashSahuVST_VST3
+
+      - name: Upload built VST3 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PRAKASH-SAHU-VST3-Windows
+          path: build/PrakashSahuVST_artefacts/Release/VST3/PRAKASH SAHU.vst3
+          if-no-files-found: error
